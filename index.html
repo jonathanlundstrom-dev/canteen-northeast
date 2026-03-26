@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Canteen Northeast Branch Dashboard — FEB 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#f5f6f8;--card:#fff;--bdr:#e8eaed;--bdr2:#eef0f3;
+  --t1:#111827;--t2:#6b7280;--t3:#9ca3af;
+  --gfg:#16a34a;--gbg:#dcfce7;
+  --rfg:#dc2626;--rbg:#fee2e2;
+  --nfg:#374151;--nbg:#f3f4f6;
+  --blue:#4f8ef7;--bluebg:#eff6ff;
+  --amber:#f59e0b;--amberbg:#fef3c7;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--t1);font-size:13px;-webkit-font-smoothing:antialiased}
+.topbar{background:var(--t1);padding:0 22px;display:flex;align-items:center;justify-content:space-between;height:52px;position:sticky;top:0;z-index:300}
+.topbar-brand{display:flex;align-items:center;gap:9px}
+.rb-dot{width:9px;height:9px;border-radius:50%;background:#e8112d;flex-shrink:0}
+.topbar-title{font-size:13px;font-weight:700;color:#fff;white-space:nowrap}
+.topbar-sub{font-size:11px;color:#9ca3af;margin-left:2px;white-space:nowrap}
+.topbar-meta{font-size:11px;color:#6b7280;display:flex;gap:14px;white-space:nowrap}
+.tab-bar{background:#fff;border-bottom:1px solid var(--bdr2);display:flex;overflow-x:auto;padding:0 22px;gap:2px;position:sticky;top:52px;z-index:200}
+.tab{font-size:12px;font-weight:500;color:var(--t2);padding:10px 14px;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;user-select:none;transition:.15s}
+.tab.on{color:var(--t1);border-color:var(--t1);font-weight:700}
+.tab:hover:not(.on){background:#f9fafb;color:var(--t1)}
+.pane{display:none}.pane.on{display:block}
+.page{padding:14px 22px 60px;max-width:1440px;margin:0 auto}
+.fbar{background:#fff;border:1px solid var(--bdr);border-radius:10px;padding:10px 14px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.fbar-lbl{font-size:10px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.06em}
+.fsel{font-family:inherit;font-size:12px;padding:5px 9px;border:1px solid var(--bdr);border-radius:7px;color:var(--t1);background:#fff;cursor:pointer;outline:none}
+.fsel:focus{border-color:var(--blue)}
+.fsep{width:1px;height:18px;background:var(--bdr)}
+.fbtn{font-family:inherit;font-size:11px;font-weight:600;padding:5px 11px;border:1px solid var(--bdr);border-radius:7px;background:#fff;color:var(--t2);cursor:pointer}
+.fbtn:hover{background:var(--bg);color:var(--t1)}
+.fcount{font-size:11px;font-weight:600;color:var(--blue)}
+.krow{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:9px;margin-bottom:12px}
+.ktile{background:#fff;border:1px solid var(--bdr);border-radius:10px;padding:13px 15px;transition:box-shadow .15s}
+.ktile:hover{box-shadow:0 2px 10px rgba(0,0,0,.07)}
+.kl{font-size:10px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px}
+.kv{font-size:22px;font-weight:800;color:var(--t1);letter-spacing:-.025em;line-height:1.1}
+.ks{font-size:11px;font-weight:600;margin-top:3px}
+.pos{color:var(--gfg)}.neg{color:var(--rfg)}.neu{color:var(--t2)}
+.card{background:#fff;border:1px solid var(--bdr);border-radius:10px;padding:15px;margin-bottom:11px}
+.ctitle{font-size:10px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:11px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:11px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:11px;margin-bottom:11px}
+.twrap{overflow-x:auto}
+.twrap.scroll{max-height:480px;overflow-y:auto}
+table.rt{width:100%;border-collapse:collapse;font-size:12px}
+table.rt th{font-size:10px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.05em;padding:6px 10px;border-bottom:2px solid var(--bdr);text-align:left;white-space:nowrap;background:#fafafa;position:sticky;top:0;cursor:pointer;user-select:none}
+table.rt th:hover{color:var(--t1)}
+table.rt td{padding:7px 10px;border-bottom:1px solid var(--bdr2);vertical-align:middle}
+table.rt tr:hover td{background:#f8f9fb}
+.oname{max-width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.b{display:inline-block;font-size:10px;font-weight:700;padding:2px 7px;border-radius:11px}
+.b.pos{background:var(--gbg);color:var(--gfg)}.b.neg{background:var(--rbg);color:var(--rfg)}.b.neu{background:var(--nbg);color:var(--nfg)}
+.b.blue{background:var(--bluebg);color:#1d4ed8}.b.amber{background:var(--amberbg);color:#92400e}.b.purple{background:#f3e8ff;color:#7e22ce}
+.drow{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.dlabel{font-size:12px;font-weight:500;min-width:148px}
+.dtrack{flex:1;height:7px;background:var(--bdr);border-radius:4px;overflow:hidden}
+.dfill{height:100%;border-radius:4px;transition:width .4s ease}
+.dval{font-size:11px;font-weight:700;min-width:52px;text-align:right}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:8px}
+.scard{background:#fafafa;border:1px solid var(--bdr);border-radius:8px;padding:11px 13px}
+.sname{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px}
+.svol{font-size:20px;font-weight:800;color:var(--t1)}
+.schg{font-size:11px;font-weight:600;margin-top:2px}
+.chip-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:5px}
+.chip{display:flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid var(--bdr);border-radius:7px;cursor:pointer;user-select:none;transition:.12s}
+.chip:hover,.chip.on{border-color:var(--blue);background:var(--bluebg)}
+.chip input{width:13px;height:13px;accent-color:var(--blue);flex-shrink:0;cursor:pointer}
+.chip-name{flex:1;font-size:11px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip-st{font-size:10px;font-weight:700;width:20px;text-align:right;flex-shrink:0}
+.chip-actions{display:flex;gap:6px;margin-top:9px;align-items:center}
+.chip-summary{font-size:11px;color:var(--t2);margin-left:auto}
+.chatbox{height:270px;overflow-y:auto;border:1px solid var(--bdr);border-radius:8px;padding:12px;background:#fafafa;display:flex;flex-direction:column;gap:9px;margin-bottom:8px}
+.m-user{align-self:flex-end;background:var(--blue);color:#fff;padding:7px 11px;border-radius:12px 12px 2px 12px;font-size:12px;max-width:80%;line-height:1.45}
+.m-ai{align-self:flex-start;background:#fff;border:1px solid var(--bdr);padding:7px 11px;border-radius:12px 12px 12px 2px;font-size:12px;max-width:86%;line-height:1.55}
+.m-think{color:var(--t3);font-style:italic;font-size:11px;align-self:flex-start}
+.chat-row{display:flex;gap:7px}
+.qacard{background:#fff;border:1px solid var(--bdr);border-radius:9px;padding:12px 14px;cursor:pointer;transition:.15s;margin-bottom:7px}
+.qacard:hover{border-color:var(--blue);box-shadow:0 2px 8px rgba(0,0,0,.07)}
+.qacard-q{font-size:12px;font-weight:600;margin-bottom:2px}
+.qacard-s{font-size:11px;color:var(--t3)}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-brand">
+    <div class="rb-dot"></div>
+    <span class="topbar-title">Canteen Northeast</span>
+    <span class="topbar-sub">&nbsp;· Branch Performance Dashboard · FEB 2026</span>
+  </div>
+  <div class="topbar-meta">
+    <span>NAM: Dennis Goldstein</span>
+    <span>RAM: Greg Drillock</span>
+    <span>20 Branches</span>
+  </div>
+</header>
+
+<nav class="tab-bar">
+  <div class="tab on"  onclick="goTab('overview',this)">Region Overview</div>
+  <div class="tab"     onclick="goTab('branches',this)">Branch Detail</div>
+  <div class="tab"     onclick="goTab('distributor',this)">Distributor View</div>
+  <div class="tab"     onclick="goTab('custom',this)">Custom View</div>
+  <div class="tab"     onclick="goTab('ai',this)">AI Insights</div>
+</nav>
+
+<!-- ══ OVERVIEW ══ -->
+<div id="pane-overview" class="pane on"><div class="page">
+  <div class="fbar">
+    <span class="fbar-lbl">Filter</span>
+    <select class="fsel" id="ov-state" onchange="renderOv()"><option value="">All States</option><option>Maryland</option><option>Massachusetts</option><option>New Jersey</option><option>New York</option><option>Pennsylvania</option></select>
+    <select class="fsel" id="ov-opdm"  onchange="renderOv()"><option value="">All OPDMs</option><option>Brandon Pridham</option><option>Emily Mohnacs</option><option>Jessica Tomasulo</option><option>Lara Meehan</option><option>Maren French</option></select>
+    <select class="fsel" id="ov-nam"   onchange="renderOv()"><option value="">All NAMs</option><option>Dennis Goldstein</option></select>
+    <select class="fsel" id="ov-ram"   onchange="renderOv()"><option value="">All RAMs</option><option>Greg Drillock</option></select>
+    <select class="fsel" id="ov-dist"  onchange="renderOv()"><option value="">All Dist. Types</option><option>RBDC</option><option>Vistar</option><option>DP</option></select>
+    <div class="fsep"></div>
+    <button class="fbtn" onclick="rst(['ov-state','ov-opdm','ov-nam','ov-ram','ov-dist']);renderOv()">Reset</button>
+    <span class="fcount" id="ov-ct"></span>
+  </div>
+  <div class="krow" id="ov-kpis"></div>
+  <div class="g2">
+    <div class="card"><div class="ctitle">CY YTD vs PY YTD — By Branch</div><div style="position:relative;height:240px"><canvas id="ch-bv"></canvas></div></div>
+    <div class="card"><div class="ctitle">Volume by State</div><div style="position:relative;height:240px"><canvas id="ch-sv"></canvas></div></div>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="ctitle">Distributor Mix — CY YTD</div><div id="dist-bars"></div></div>
+    <div class="card"><div class="ctitle">OPDM Performance — CY YTD</div><div id="opdm-bars"></div></div>
+  </div>
+  <div class="card"><div class="ctitle">State Summary</div><div class="sgrid" id="state-cards"></div></div>
+</div></div>
+
+<!-- ══ BRANCH DETAIL ══ -->
+<div id="pane-branches" class="pane"><div class="page">
+  <div class="fbar">
+    <span class="fbar-lbl">Filter</span>
+    <input class="fsel" id="br-q" placeholder="Search name / city…" style="width:170px" oninput="renderBr()">
+    <select class="fsel" id="br-state"  onchange="renderBr()"><option value="">All States</option><option>Maryland</option><option>Massachusetts</option><option>New Jersey</option><option>New York</option><option>Pennsylvania</option></select>
+    <select class="fsel" id="br-opdm"   onchange="renderBr()"><option value="">All OPDMs</option><option>Brandon Pridham</option><option>Emily Mohnacs</option><option>Jessica Tomasulo</option><option>Lara Meehan</option><option>Maren French</option></select>
+    <select class="fsel" id="br-dtyp"   onchange="renderBr()"><option value="">All Dist. Types</option><option>RBDC</option><option>Vistar</option><option>DP</option></select>
+    <select class="fsel" id="br-dname"  onchange="renderBr()"><option value="">All Distributors</option><option>RBDC East New York</option><option>RBDC East PA</option><option>RBDC Long Island</option><option>RBDC Central PA</option><option>RBDC North Jersey</option><option>VISTAR MID ATLANTIC</option><option>VISTAR NEW YORK</option><option>VISTAR NEW ENGLAND</option><option>Lift Off Distributing LLC</option></select>
+    <div class="fsep"></div>
+    <select class="fsel" id="br-sort" onchange="renderBr()"><option value="cy_ytd-d">Highest CY YTD</option><option value="ytd_chg-d">Biggest Gainers</option><option value="ytd_chg-a">Biggest Decliners</option><option value="ytd_pct-d">Highest % Growth</option><option value="name-a">Name A–Z</option></select>
+    <button class="fbtn" onclick="rst(['br-q','br-state','br-opdm','br-dtyp','br-dname']);document.getElementById('br-sort').value='cy_ytd-d';renderBr()">Reset</button>
+    <span class="fcount" id="br-ct"></span>
+  </div>
+  <div class="card" style="padding:0"><div class="twrap scroll">
+    <table class="rt"><thead><tr>
+      <th onclick="sBr('name')">Branch</th><th onclick="sBr('state')">State</th>
+      <th onclick="sBr('opdm')">OPDM</th><th onclick="sBr('dist_type')">Type</th>
+      <th onclick="sBr('dist_name')">Distributor</th>
+      <th onclick="sBr('cy_ytd')">CY YTD</th><th onclick="sBr('py_ytd')">PY YTD</th>
+      <th onclick="sBr('ytd_chg')">YTD Chg</th><th onclick="sBr('ytd_pct')">YTD %</th>
+      <th onclick="sBr('cy_cm')">CY CM</th><th onclick="sBr('cm_chg')">CM Chg</th>
+      <th onclick="sBr('cy_90d')">CY 90D</th><th onclick="sBr('d90_chg')">90D Chg</th>
+    </tr></thead><tbody id="br-body"></tbody></table>
+  </div></div>
+</div></div>
+
+<!-- ══ DISTRIBUTOR VIEW ══ -->
+<div id="pane-distributor" class="pane"><div class="page">
+  <div class="fbar">
+    <span class="fbar-lbl">Filter</span>
+    <select class="fsel" id="dv-state" onchange="renderDv()"><option value="">All States</option><option>Maryland</option><option>Massachusetts</option><option>New Jersey</option><option>New York</option><option>Pennsylvania</option></select>
+    <button class="fbtn" onclick="rst(['dv-state']);renderDv()">Reset</button>
+  </div>
+  <div class="krow" id="dv-kpis"></div>
+  <div class="g2">
+    <div class="card"><div class="ctitle">CY YTD by Distributor Type</div><div style="position:relative;height:220px"><canvas id="ch-dt"></canvas></div></div>
+    <div class="card"><div class="ctitle">CY YTD by Distributor Name</div><div style="position:relative;height:220px"><canvas id="ch-dn"></canvas></div></div>
+  </div>
+  <div class="card"><div class="ctitle">Distributor Scorecard</div><div class="twrap">
+    <table class="rt"><thead><tr>
+      <th>Distributor</th><th>Type</th><th>Branches</th>
+      <th>CY YTD</th><th>PY YTD</th><th>YTD Chg</th><th>YTD %</th>
+      <th>CY CM</th><th>CM Chg</th><th>CY 90D</th><th>90D Chg</th>
+    </tr></thead><tbody id="dv-body"></tbody></table>
+  </div></div>
+</div></div>
+
+<!-- ══ CUSTOM VIEW ══ -->
+<div id="pane-custom" class="pane"><div class="page">
+  <div class="card">
+    <div class="ctitle">Select Branches to Compare</div>
+    <div class="chip-grid" id="chips"></div>
+    <div class="chip-actions">
+      <button class="fbtn" onclick="selAll()">Select All</button>
+      <button class="fbtn" onclick="clrAll()">Clear All</button>
+      <span class="chip-summary" id="cv-sum">20 of 20 selected</span>
+    </div>
+  </div>
+  <div class="krow" id="cv-kpis"></div>
+  <div class="g2">
+    <div class="card"><div class="ctitle">Selected — CY vs PY YTD</div><div style="position:relative;height:260px"><canvas id="ch-cv1"></canvas></div></div>
+    <div class="card"><div class="ctitle">YTD % Growth by Branch</div><div style="position:relative;height:260px"><canvas id="ch-cv2"></canvas></div></div>
+  </div>
+  <div class="card" style="padding:0"><div class="twrap scroll">
+    <table class="rt"><thead><tr>
+      <th>Branch</th><th>State</th><th>OPDM</th>
+      <th>CY YTD</th><th>PY YTD</th><th>YTD Chg</th><th>YTD %</th>
+      <th>CY CM</th><th>CM Chg</th><th>CY 90D</th><th>90D Chg</th>
+    </tr></thead><tbody id="cv-body"></tbody></table>
+  </div></div>
+</div></div>
+
+<!-- ══ AI INSIGHTS ══ -->
+<div id="pane-ai" class="pane"><div class="page" style="max-width:900px">
+  <div class="g3" style="margin-top:12px">
+    <div class="qacard" onclick="ask('What are the key highlights and risks from Canteen Northeast Feb 2026?')"><div class="qacard-q">Region Highlights &amp; Risks</div><div class="qacard-s">Top wins and biggest concerns</div></div>
+    <div class="qacard" onclick="ask('Which branches are growing fastest and which are declining the most?')"><div class="qacard-q">Branch Performance Ranking</div><div class="qacard-s">Best and worst performers</div></div>
+    <div class="qacard" onclick="ask('How does RBDC vs Vistar vs DP compare for Canteen Northeast?')"><div class="qacard-q">RTM &amp; Distributor Health</div><div class="qacard-s">RBDC vs Vistar vs DP</div></div>
+  </div>
+  <div class="g3">
+    <div class="qacard" onclick="ask('How are the five OPDMs performing relative to each other?')"><div class="qacard-q">OPDM Comparison</div><div class="qacard-s">Pridham · Mohnacs · Tomasulo · Meehan · French</div></div>
+    <div class="qacard" onclick="ask('Which states are driving growth and which are soft for Canteen Northeast?')"><div class="qacard-q">State Performance Trends</div><div class="qacard-s">NY · NJ · PA · MD · MA</div></div>
+    <div class="qacard" onclick="ask('What should the Canteen Northeast team prioritize in March 2026?')"><div class="qacard-q">March Priorities</div><div class="qacard-s">Data-driven action plan</div></div>
+  </div>
+  <div class="card"><div class="ctitle">Ask About the Data</div>
+    <div class="chatbox" id="chatbox"></div>
+    <div class="chat-row">
+      <input class="fsel" id="chat-in" style="flex:1;width:auto;font-size:12px" placeholder="Ask anything about Canteen Northeast performance…" onkeydown="if(event.key==='Enter')sendMsg()">
+      <button onclick="sendMsg()" style="font-family:inherit;font-size:12px;font-weight:700;padding:7px 18px;background:var(--blue);color:#fff;border:none;border-radius:8px;cursor:pointer">Send</button>
+    </div>
+  </div>
+</div></div>
+
+<script>
+const BRANCHES=[
+  {id:"1003228969",name:"PRESTIGE SERVICES",city:"CLIFTON PARK",state:"New York",nam:"Dennis Goldstein",ram:"Greg Drillock",dist_type:"RBDC",dist_name:"RBDC East New York",opdm:"Brandon Pridham",py_ytd:4608,cy_ytd:0,ytd_chg:-4608,ytd_pct:-1,py_cm:2304,cy_cm:0,cm_chg:-4672,cm_pct:-2.028,py_90d:6256,cy_90d:1696,d90_chg:-4560,d90_pct:-0.729},
+  {id:"1007517314",name:"ATLANTIC VENDING",city:"LAKEWOOD",state:"New Jersey",nam:"Dennis Goldstein",ram:"Greg Drillock",dist_type:"Vistar",dist_name:"VISTAR MID ATLANTIC",opdm:"Emily Mohnacs",py_ytd:470,cy_ytd:0,ytd_chg:-470,ytd_pct:-1,py_cm:145,cy_cm:0,cm_chg:-145,cm_pct:-1,py_90d:669,cy_90d:0,d90_chg:-669,d90_pct:-1},
+  {id:"1010930702",name:"CANTEEN \u2013 SUITLAND",city:"SUITLAND",state:"Maryland",nam:"Dennis Goldstein",ram:"Greg Drillock",dist_type:"DP",dist_name:"Lift Off Distributing LLC",opdm:"Lara Meehan",py_ytd:1872,cy_ytd:1664,ytd_chg:-208,ytd_pct:-0.111,py_cm:864,cy_cm:1248,cm_chg:384,cm_pct:0.444,py_90d:2448,cy_90d:2600,d90_chg:152,d90_pct:0.062},
+  {id:"1003513125",name:"BEVCO SERVICES",city:"BEVERLY",state:"New Jersey",nam:"Dennis Goldstein",ram:"Greg Drillock",dist_type:"RBDC",dist_name:"RBDC East PA",opdm:"Emily Mohnacs",py_ytd:380,cy_ytd:310,ytd_chg:-70,ytd_pct:-0.184,py_cm:260,cy_cm:0,cm_chg:-260,cm_pct:-1,py_90d:520,cy_90d:505,d90_chg:-15,d90_pct:-0.029},
+  {id:"1003286909",name:"COFFEE DISTRIBUTING CORP",city:"NEW HYDE PARK",state:"New York",nam:"Dennis Goldstein",ram:"Greg Drillock",dist_type:"RBDC",dist_name:"RBDC Long Island",opdm:"Jessica Tomasulo",py_ytd:397,cy_ytd:370,ytd_chg:-27,ytd_pct:-0.068,py_cm:320,cy_cm:226,cm_chg:-94,cm_pct:-0.294,py_90d:688,cy_90d:442,d90_chg:-246,d90_pct:-0.358},
+  {id:"1004676800",name:"Canteen Vending Allentown",city:"ALLENTOWN",state:"Pennsylvania",nam:"Dennis Goldstein",ram:"Greg Drillock",dist_type:"RBDC",dist_name:"RBDC Central PA",opdm:"Emily Mohnacs",py_ytd:1584,cy_ytd:1560,ytd_chg:-24,ytd_pct:-0.015,py_cm:1296,cy_cm:416,cm_chg:-880,cm_pct:-0.679,py_90d:2304,cy_90d:2392,d90_chg:88,d90_pct:0.038},
+  {id:"1017814520",name:"OMEGA ENGINEERING",city:"SWEDESBORO",state:"New Jersey",nam:"Dennis Goldstein",ram:"Greg Drillock",dist_type:"RBDC",dist_name:"RBDC East PA",opdm:"Emily Mohnacs",py_ytd:0,cy_ytd:0,ytd_chg:0,ytd_pct:0,py_cm:0,cy_cm:0,cm_chg:0,cm_pct:0,py_90d:0,cy_90d:0,d90_chg:0,d90_pct:0},
+  {id:"1003645087",name:"CANTEEN \u2013 AVENEL",city:"AVENEL",state:"New Jersey",nam:"Dennis Goldstein",ram:"Greg Drillock",dist_type:"Vistar",dist_name:"VISTAR NEW YORK",opdm:"Jessica Tomasulo",py_ytd:0,cy_ytd:0,ytd_chg:0,ytd_pct:0,py_cm:0,cy_cm:0,cm_chg:0,cm_pct:0,py_90d:60,cy_90d:0,d90_chg:-60,d90_pct:-1},
+  {id:"1003221754",name:"CANTEEN VENDING SERVICES",city:"LANCASTER",state:"Pennsylvania",nam:"Dennis Goldstein",ram:"Greg Drillock",dist_type:"RBDC",dist_name:"RBDC Central PA",opdm:"Emily Mohnacs",py_ytd:1140,cy_ytd:1154,ytd_chg:14,ytd_pct:0.012,py_cm:530,cy_cm:731,cm_chg:201,cm_pct:0.379,py_90d:1456,cy_90d:1868,d90_chg:412,d90_pct:0.283},
+  {id:"1011509286",name:"CANTEEN \u2013 EXTON",city:"EXTON",state:"Pennsylvania",nam:"Dennis Goldstein",ram:"Greg Drillock",dist_type:"RBDC",dist_name:"RBDC East PA",opdm:"Emily Mohnacs",py_ytd:2186,cy_ytd:2211,ytd_chg:25,ytd_pct:0.011,py_cm:915,cy_cm:1000,cm_chg:85,cm_pct:0.093,py_90d:3660,cy_90d:4905,d90_chg:1245,d90_pct:0.340},
+  {id:"1015637248",name:"CANTEEN REFRESHMENT SERVICES",city:"WILMINGTON",state:"Massachusetts",nam:"Dennis Goldstein",ram:"Greg Drillock",dist_type:"Vistar",dist_name:"VISTAR NEW ENGLAND",opdm:"Brandon Pridham",py_ytd:21,cy_ytd:56,ytd_chg:35,ytd_pct:1.667,py_cm:12,cy_cm:38,cm_chg:26,cm_pct:2.167,py_90d:36,cy_90d:100,d90_chg:64,d90_pct:1.778},
+  {id:"1015635437",name:"CANTEEN VENDING \u2013 BELTSVILLE",city:"BELTSVILLE",state:"Maryland",nam:"Dennis Goldstein",ram:"Greg Drillock",dist_type:"Vistar",dist_name:"VISTAR MID ATLANTIC",opdm:"Emily Mohnacs",py_ytd:289,cy_ytd:338,ytd_chg:49,ytd_pct:0.170,py_cm:186,cy_cm:160,cm_chg:-26,cm_pct:-0.140,py_90d:313,cy_90d:534,d90_chg:221,d90_pct:0.706},
+  {id:"1004538792",name:"CANTEEN VENDING \u2013 FRACKVILLE",city:"FRACKVILLE",state:"Pennsylvania",nam:"Dennis Goldstein",ram:"Greg Drillock",dist_type:"RBDC",dist_name:"RBDC Central PA",opdm:"Emily Mohnacs",py_ytd:1262,cy_ytd:1424,ytd_chg:162,ytd_pct:0.128,py_cm:774,cy_cm:744,cm_chg:-30,cm_pct:-0.039,py_90d:1562,cy_90d:1608,d90_chg:46,d90_pct:0.029},
+  {id:"1003576600",name:"CORPORATE ESSENTIALS",city:"PARSIPPANY",state:"New Jersey",nam:"Dennis Goldstein",ram:"Greg Drillock",dist_type:"Vistar",dist_name:"VISTAR NEW YORK",opdm:"Jessica Tomasulo",py_ytd:216,cy_ytd:416,ytd_chg:200,ytd_pct:0.926,py_cm:168,cy_cm:0,cm_chg:-168,cm_pct:-1,py_90d:216,cy_90d:458,d90_chg:242,d90_pct:1.120},
+  {id:"1010930489",name:"CANTEEN VENDING \u2013 HANOVER",city:"HANOVER",state:"Pennsylvania",nam:"Dennis Goldstein",ram:"Greg Drillock",dist_type:"Vistar",dist_name:"VISTAR MID ATLANTIC",opdm:"Emily Mohnacs",py_ytd:525,cy_ytd:856,ytd_chg:331,ytd_pct:0.631,py_cm:283,cy_cm:456,cm_chg:173,cm_pct:0.611,py_90d:908,cy_90d:1347,d90_chg:439,d90_pct:0.484},
+  {id:"1003542682",name:"FOLEY VENDING",city:"NORWOOD",state:"Massachusetts",nam:"Dennis Goldstein",ram:"Greg Drillock",dist_type:"Vistar",dist_name:"VISTAR NEW ENGLAND",opdm:"Brandon Pridham",py_ytd:1703,cy_ytd:2040,ytd_chg:337,ytd_pct:0.198,py_cm:318,cy_cm:888,cm_chg:570,cm_pct:1.793,py_90d:2754,cy_90d:3177,d90_chg:423,d90_pct:0.154},
+  {id:"1011607447",name:"CANTEEN VENDING SERVICE \u2013 MELVILLE",city:"MELVILLE",state:"New York",nam:"Dennis Goldstein",ram:"Greg Drillock",dist_type:"Vistar",dist_name:"VISTAR NEW YORK",opdm:"Jessica Tomasulo",py_ytd:2873,cy_ytd:3226,ytd_chg:353,ytd_pct:0.123,py_cm:1373,cy_cm:1666,cm_chg:293,cm_pct:0.213,py_90d:4484,cy_90d:5356,d90_chg:872,d90_pct:0.195},
+  {id:"1010930488",name:"CANTEEN VENDING SERVICE \u2013 MIDDLETOWN",city:"MIDDLETOWN",state:"Pennsylvania",nam:"Dennis Goldstein",ram:"Greg Drillock",dist_type:"Vistar",dist_name:"VISTAR MID ATLANTIC",opdm:"Emily Mohnacs",py_ytd:2004,cy_ytd:2601,ytd_chg:597,ytd_pct:0.298,py_cm:1130,cy_cm:1456,cm_chg:326,cm_pct:0.289,py_90d:2808,cy_90d:3329,d90_chg:521,d90_pct:0.186},
+  {id:"1003551522",name:"CANTEEN \u2013 HANOVER MD",city:"HANOVER",state:"Maryland",nam:"Dennis Goldstein",ram:"Greg Drillock",dist_type:"DP",dist_name:"Lift Off Distributing LLC",opdm:"Lara Meehan",py_ytd:1915,cy_ytd:2734,ytd_chg:819,ytd_pct:0.428,py_cm:1167,cy_cm:1040,cm_chg:-127,cm_pct:-0.109,py_90d:3282,cy_90d:4532,d90_chg:1250,d90_pct:0.381},
+  {id:"1018152967",name:"CANTEEN \u2013 EDISON",city:"EDISON",state:"New Jersey",nam:"Dennis Goldstein",ram:"Greg Drillock",dist_type:"RBDC",dist_name:"RBDC North Jersey",opdm:"Maren French",py_ytd:2824,cy_ytd:5327,ytd_chg:2503,ytd_pct:0.886,py_cm:1020,cy_cm:2735,cm_chg:1715,cm_pct:1.681,py_90d:4207,cy_90d:7631,d90_chg:3424,d90_pct:0.814}
+];
+
+const ST_COL={"New York":"#ef4444","New Jersey":"#f59e0b","Pennsylvania":"#4f8ef7","Maryland":"#22c55e","Massachusetts":"#a78bfa"};
+const DT_COL={RBDC:"#4f8ef7",Vistar:"#22c55e",DP:"#f59e0b"};
+const OP_COL={"Brandon Pridham":"#4f8ef7","Emily Mohnacs":"#22c55e","Jessica Tomasulo":"#f59e0b","Lara Meehan":"#ef4444","Maren French":"#a78bfa"};
+
+Chart.defaults.color="#9ca3af";
+Chart.defaults.font.family="'Inter',sans-serif";
+Chart.defaults.font.size=11;
+
+const fmt=v=>Math.round(v||0).toLocaleString();
+const pf=v=>v===0?'—':((v||0)*100).toFixed(1)+'%';
+const sd=(v)=>v>=0?`<span class="b pos">+${fmt(v)}</span>`:`<span class="b neg">${fmt(v)}</span>`;
+const sp=(v)=>v===0?`<span class="b neu">—</span>`:v>=0?`<span class="b pos">+${pf(v)}</span>`:`<span class="b neg">${pf(v)}</span>`;
+const sum=(arr,k)=>arr.reduce((s,b)=>s+(b[k]||0),0);
+const filt=(st,op,dt)=>BRANCHES.filter(b=>(!st||b.state===st)&&(!op||b.opdm===op)&&(!dt||b.dist_type===dt));
+const rst=ids=>ids.forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
+
+let _ch={};
+function mkc(id,cfg){try{if(_ch[id])_ch[id].destroy();}catch(e){}  _ch[id]=new Chart(document.getElementById(id),cfg);}
+
+// ── TABS ──
+function goTab(n,el){
+  document.querySelectorAll('.pane').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  document.getElementById('pane-'+n).classList.add('on');
+  el.classList.add('on');
+  if(n==='branches'&&!window._bI){window._bI=true;renderBr();}
+  if(n==='distributor'&&!window._dI){window._dI=true;renderDv();}
+  if(n==='custom'&&!window._cI){window._cI=true;initCv();}
+}
+
+// ── OVERVIEW ──
+function renderOv(){
+  const st=document.getElementById('ov-state').value;
+  const op=document.getElementById('ov-opdm').value;
+  const dt=document.getElementById('ov-dist').value;
+  const D=filt(st,op,dt);
+  const ct=[st,op,dt].filter(Boolean).length;
+  document.getElementById('ov-ct').textContent=ct?`(${ct} filter${ct>1?'s':''} active)`:'';
+
+  const cy=sum(D,'cy_ytd'),py=sum(D,'py_ytd'),chg=cy-py,pct=py?chg/py:0;
+  const cyCm=sum(D,'cy_cm'),pyCm=sum(D,'py_cm'),cmC=cyCm-pyCm;
+  const cy90=sum(D,'cy_90d'),py90=sum(D,'py_90d'),c90=cy90-py90;
+  const gr=D.filter(b=>b.ytd_chg>0).length,dc=D.filter(b=>b.ytd_chg<0).length;
+  const sg=n=>n>=0?'+':'';
+  document.getElementById('ov-kpis').innerHTML=`
+    <div class="ktile"><div class="kl">CY YTD Volume</div><div class="kv">${fmt(cy)}</div><div class="ks ${chg>=0?'pos':'neg'}">${sg(chg)}${fmt(chg)} vs PY (${sg(pct*100)}${(pct*100).toFixed(1)}%)</div></div>
+    <div class="ktile"><div class="kl">PY YTD Volume</div><div class="kv">${fmt(py)}</div><div class="ks neu">Prior Year</div></div>
+    <div class="ktile"><div class="kl">Current Month</div><div class="kv">${fmt(cyCm)}</div><div class="ks ${cmC>=0?'pos':'neg'}">${sg(cmC)}${fmt(cmC)} vs PY CM</div></div>
+    <div class="ktile"><div class="kl">Rolling 90-Day</div><div class="kv">${fmt(cy90)}</div><div class="ks ${c90>=0?'pos':'neg'}">${sg(c90)}${fmt(c90)} vs PY</div></div>
+    <div class="ktile"><div class="kl">Branches</div><div class="kv">${D.length}</div><div class="ks pos">${gr} growing &nbsp;<span class="neg">${dc} declining</span></div></div>`;
+
+  const srt=[...D].sort((a,b)=>b.cy_ytd-a.cy_ytd).slice(0,14);
+  mkc('ch-bv',{type:'bar',data:{labels:srt.map(b=>b.name.length>15?b.name.slice(0,15)+'…':b.name),
+    datasets:[{label:'CY YTD',data:srt.map(b=>b.cy_ytd),backgroundColor:'#4f8ef7',borderRadius:3},{label:'PY YTD',data:srt.map(b=>b.py_ytd),backgroundColor:'#d1d5db',borderRadius:3}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',align:'end',labels:{boxWidth:9,padding:10}}},
+      scales:{x:{grid:{display:false},ticks:{maxRotation:38,font:{size:9}}},y:{grid:{color:'#e8eaed'},ticks:{callback:v=>v>=1000?(v/1000).toFixed(0)+'K':v}}}}});
+
+  const sts=Object.keys(ST_COL);
+  mkc('ch-sv',{type:'bar',data:{labels:sts,
+    datasets:[{label:'CY YTD',data:sts.map(s=>sum(D.filter(b=>b.state===s),'cy_ytd')),backgroundColor:sts.map(s=>ST_COL[s]),borderRadius:3},
+      {label:'PY YTD',data:sts.map(s=>sum(D.filter(b=>b.state===s),'py_ytd')),backgroundColor:'#d1d5db',borderRadius:3}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',align:'end',labels:{boxWidth:9,padding:10}}},
+      scales:{x:{grid:{display:false}},y:{grid:{color:'#e8eaed'},ticks:{callback:v=>v>=1000?(v/1000).toFixed(0)+'K':v}}}}});
+
+  const types=['RBDC','Vistar','DP'];
+  const dtot=types.map(t=>sum(D.filter(b=>b.dist_type===t),'cy_ytd'));
+  const dmax=Math.max(...dtot)||1;
+  document.getElementById('dist-bars').innerHTML=types.map((t,i)=>{
+    const c=sum(D.filter(b=>b.dist_type===t),'ytd_chg');
+    return`<div class="drow"><div class="dlabel" style="font-weight:600">${t}</div>
+      <div class="dtrack"><div class="dfill" style="width:${(dtot[i]/dmax*100).toFixed(1)}%;background:${DT_COL[t]}"></div></div>
+      <div class="dval">${fmt(dtot[i])}</div><div>${sd(c)}</div></div>`;}).join('');
+
+  const opdms=Object.keys(OP_COL);
+  const otot=opdms.map(o=>sum(D.filter(b=>b.opdm===o),'cy_ytd'));
+  const omax=Math.max(...otot)||1;
+  document.getElementById('opdm-bars').innerHTML=opdms.map((o,i)=>{
+    if(!D.some(b=>b.opdm===o))return'';
+    const c=sum(D.filter(b=>b.opdm===o),'ytd_chg');
+    return`<div class="drow"><div class="dlabel">${o.split(' ').pop()}</div>
+      <div class="dtrack"><div class="dfill" style="width:${(otot[i]/omax*100).toFixed(1)}%;background:${OP_COL[o]}"></div></div>
+      <div class="dval">${fmt(otot[i])}</div><div>${sd(c)}</div></div>`;}).filter(Boolean).join('');
+
+  document.getElementById('state-cards').innerHTML=sts.map(s=>{
+    const sd2=D.filter(b=>b.state===s);if(!sd2.length)return'';
+    const cv=sum(sd2,'cy_ytd'),pv=sum(sd2,'py_ytd'),c=cv-pv,p=pv?c/pv:null;
+    const sg2=c>=0?'+':'';
+    return`<div class="scard"><div class="sname" style="color:${ST_COL[s]}">${s}</div>
+      <div class="svol">${fmt(cv)}</div>
+      <div class="schg ${c>=0?'pos':'neg'}">${sg2}${fmt(c)}${p!==null?` (${sg2}${(p*100).toFixed(1)}%)`:''}  · ${sd2.length} branches</div></div>`;
+  }).filter(Boolean).join('');
+}
+
+// ── BRANCH TABLE ──
+let bSK='cy_ytd',bSD=-1;
+function sBr(k){bSK===k?bSD*=-1:(bSK=k,bSD=-1);renderBr();}
+function renderBr(){
+  const q=(document.getElementById('br-q').value||'').toLowerCase();
+  const st=document.getElementById('br-state').value;
+  const op=document.getElementById('br-opdm').value;
+  const dt=document.getElementById('br-dtyp').value;
+  const dn=document.getElementById('br-dname').value;
+  let D=BRANCHES.filter(b=>{
+    if(q&&!b.name.toLowerCase().includes(q)&&!b.city.toLowerCase().includes(q))return false;
+    if(st&&b.state!==st)return false;
+    if(op&&b.opdm!==op)return false;
+    if(dt&&b.dist_type!==dt)return false;
+    if(dn&&b.dist_name!==dn)return false;
+    return true;
+  });
+  D.sort((a,b)=>bSK==='name'?bSD*(a.name.localeCompare(b.name)):bSD*((b[bSK]||0)-(a[bSK]||0)));
+  document.getElementById('br-ct').textContent=`${D.length} of ${BRANCHES.length}`;
+  const dbdg=t=>t==='RBDC'?'blue':t==='Vistar'?'pos':'amber';
+  document.getElementById('br-body').innerHTML=D.map(b=>`<tr>
+    <td><div class="oname" title="${b.name} · ${b.city}">${b.name}</div><div style="font-size:10px;color:var(--t3)">${b.city}</div></td>
+    <td><span class="b" style="background:${ST_COL[b.state]}22;color:${ST_COL[b.state]}">${b.state.replace(' ','&nbsp;')}</span></td>
+    <td style="font-size:11px">${b.opdm.split(' ').pop()}</td>
+    <td><span class="b ${dbdg(b.dist_type)}">${b.dist_type}</span></td>
+    <td style="font-size:10px;color:var(--t2)">${b.dist_name}</td>
+    <td style="font-weight:600">${fmt(b.cy_ytd)}</td>
+    <td style="color:var(--t2)">${fmt(b.py_ytd)}</td>
+    <td>${sd(b.ytd_chg)}</td><td>${sp(b.ytd_pct)}</td>
+    <td style="font-weight:600">${fmt(b.cy_cm)}</td><td>${sd(b.cm_chg)}</td>
+    <td style="font-weight:600">${fmt(b.cy_90d)}</td><td>${sd(b.d90_chg)}</td>
+  </tr>`).join('');
+}
+
+// ── DISTRIBUTOR VIEW ──
+function renderDv(){
+  const st=document.getElementById('dv-state').value;
+  const D=filt(st,'','');
+  const types=['RBDC','Vistar','DP'];
+  const cyT=types.map(t=>sum(D.filter(b=>b.dist_type===t),'cy_ytd'));
+  const pyT=types.map(t=>sum(D.filter(b=>b.dist_type===t),'py_ytd'));
+
+  document.getElementById('dv-kpis').innerHTML=types.map((t,i)=>{
+    const c=cyT[i]-pyT[i],p=pyT[i]?c/pyT[i]:0,cnt=D.filter(b=>b.dist_type===t).length,sg=c>=0?'+':'';
+    return`<div class="ktile"><div class="kl">${t}</div><div class="kv">${fmt(cyT[i])}</div>
+      <div class="ks ${c>=0?'pos':'neg'}">${sg}${fmt(c)} (${sg}${(p*100).toFixed(1)}%)</div>
+      <div style="font-size:10px;color:var(--t3);margin-top:2px">${cnt} branches</div></div>`;}).join('');
+
+  mkc('ch-dt',{type:'doughnut',data:{labels:types,datasets:[{data:cyT,backgroundColor:types.map(t=>DT_COL[t]),borderWidth:2,borderColor:'#fff'}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'60%',plugins:{legend:{position:'right',labels:{boxWidth:10,padding:12}}}}});
+
+  const dns=[...new Set(D.map(b=>b.dist_name))];
+  const pairs=dns.map(n=>({n,cy:sum(D.filter(b=>b.dist_name===n),'cy_ytd')})).sort((a,b)=>b.cy-a.cy);
+  mkc('ch-dn',{type:'bar',data:{labels:pairs.map(p=>p.n.length>18?p.n.slice(0,18)+'…':p.n),
+    datasets:[{label:'CY YTD',data:pairs.map(p=>p.cy),backgroundColor:'#4f8ef7',borderRadius:3}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{x:{grid:{color:'#e8eaed'},ticks:{callback:v=>v>=1000?(v/1000).toFixed(0)+'K':v}},y:{grid:{display:false},ticks:{font:{size:10}}}}}});
+
+  document.getElementById('dv-body').innerHTML=pairs.map(p=>{
+    const rows=D.filter(b=>b.dist_name===p.n);
+    const cy=p.cy,py=sum(rows,'py_ytd'),c=cy-py,pct=py?c/py:0;
+    const cm=sum(rows,'cy_cm'),cmc=sum(rows,'cm_chg'),d90=sum(rows,'cy_90d'),d90c=sum(rows,'d90_chg');
+    const dt=rows[0]?.dist_type||'';
+    const dbdg=t=>t==='RBDC'?'blue':t==='Vistar'?'pos':'amber';
+    return`<tr><td style="font-weight:600">${p.n}</td>
+      <td><span class="b ${dbdg(dt)}">${dt}</span></td>
+      <td>${rows.length}</td>
+      <td style="font-weight:600">${fmt(cy)}</td><td style="color:var(--t2)">${fmt(py)}</td>
+      <td>${sd(c)}</td><td>${sp(pct)}</td>
+      <td>${fmt(cm)}</td><td>${sd(cmc)}</td>
+      <td>${fmt(d90)}</td><td>${sd(d90c)}</td></tr>`;}).join('');
+}
+
+// ── CUSTOM VIEW ──
+let cvS=new Set(BRANCHES.map(b=>b.id));
+let cvC1=null,cvC2=null;
+function initCv(){
+  const srt=[...BRANCHES].sort((a,b)=>b.cy_ytd-a.cy_ytd);
+  document.getElementById('chips').innerHTML=srt.map(b=>`
+    <label class="chip ${cvS.has(b.id)?'on':''}" data-id="${b.id}">
+      <input type="checkbox" ${cvS.has(b.id)?'checked':''} onchange="togChip('${b.id}',this)">
+      <span class="chip-name" title="${b.name} · ${b.city}">${b.name}</span>
+      <span class="chip-st" style="color:${ST_COL[b.state]}">${b.state.slice(0,2).toUpperCase()}</span>
+    </label>`).join('');
+  updCv();
+}
+function togChip(id,cb){cvS[cb.checked?'add':'delete'](id);document.querySelector(`.chip[data-id="${id}"]`).classList.toggle('on',cb.checked);updCv();}
+function selAll(){BRANCHES.forEach(b=>cvS.add(b.id));rebuildChips();}
+function clrAll(){cvS.clear();rebuildChips();}
+function rebuildChips(){
+  document.querySelectorAll('.chip').forEach(c=>{const on=cvS.has(c.dataset.id);c.classList.toggle('on',on);c.querySelector('input').checked=on;});
+  updCv();
+}
+function updCv(){
+  const D=BRANCHES.filter(b=>cvS.has(b.id));
+  document.getElementById('cv-sum').textContent=`${D.length} of ${BRANCHES.length} selected`;
+  const cy=sum(D,'cy_ytd'),py=sum(D,'py_ytd'),chg=cy-py,p=py?chg/py:0;
+  const sg=chg>=0?'+':'';
+  document.getElementById('cv-kpis').innerHTML=`
+    <div class="ktile"><div class="kl">Selected CY YTD</div><div class="kv">${fmt(cy)}</div><div class="ks ${chg>=0?'pos':'neg'}">${sg}${fmt(chg)} vs PY</div></div>
+    <div class="ktile"><div class="kl">Selected PY YTD</div><div class="kv">${fmt(py)}</div><div class="ks neu">Prior Year</div></div>
+    <div class="ktile"><div class="kl">Current Month</div><div class="kv">${fmt(sum(D,'cy_cm'))}</div></div>
+    <div class="ktile"><div class="kl">90-Day Volume</div><div class="kv">${fmt(sum(D,'cy_90d'))}</div></div>
+    <div class="ktile"><div class="kl">YTD vs PY</div><div class="kv" style="color:${chg>=0?'var(--gfg)':'var(--rfg)'}">${sg}${(p*100).toFixed(1)}%</div></div>`;
+
+  const ds=[...D].sort((a,b)=>b.cy_ytd-a.cy_ytd);
+  try{if(cvC1)cvC1.destroy();}catch(e){}
+  cvC1=new Chart(document.getElementById('ch-cv1'),{type:'bar',
+    data:{labels:ds.map(b=>b.name.length>14?b.name.slice(0,14)+'…':b.name),
+      datasets:[{label:'CY YTD',data:ds.map(b=>b.cy_ytd),backgroundColor:'#4f8ef7',borderRadius:3},
+        {label:'PY YTD',data:ds.map(b=>b.py_ytd),backgroundColor:'#d1d5db',borderRadius:3}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',align:'end',labels:{boxWidth:9}}},
+      scales:{x:{grid:{display:false},ticks:{maxRotation:38,font:{size:9}}},y:{grid:{color:'#e8eaed'},ticks:{callback:v=>v>=1000?(v/1000).toFixed(0)+'K':v}}}}});
+  try{if(cvC2)cvC2.destroy();}catch(e){}
+  cvC2=new Chart(document.getElementById('ch-cv2'),{type:'bar',
+    data:{labels:ds.map(b=>b.name.length>14?b.name.slice(0,14)+'…':b.name),
+      datasets:[{label:'% vs PY',data:ds.map(b=>(b.ytd_pct||0)*100),
+        backgroundColor:ds.map(b=>(b.ytd_pct||0)>=0?'#4f8ef7':'#ef4444'),borderRadius:3}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{x:{grid:{display:false},ticks:{maxRotation:38,font:{size:9}}},y:{grid:{color:'#e8eaed'},ticks:{callback:v=>Math.round(v)+'%'}}}}});
+
+  document.getElementById('cv-body').innerHTML=ds.map(b=>`<tr>
+    <td><div class="oname">${b.name}</div><div style="font-size:10px;color:var(--t3)">${b.city}</div></td>
+    <td><span class="b" style="background:${ST_COL[b.state]}22;color:${ST_COL[b.state]}">${b.state}</span></td>
+    <td style="font-size:11px">${b.opdm.split(' ').pop()}</td>
+    <td style="font-weight:600">${fmt(b.cy_ytd)}</td><td style="color:var(--t2)">${fmt(b.py_ytd)}</td>
+    <td>${sd(b.ytd_chg)}</td><td>${sp(b.ytd_pct)}</td>
+    <td>${fmt(b.cy_cm)}</td><td>${sd(b.cm_chg)}</td>
+    <td>${fmt(b.cy_90d)}</td><td>${sd(b.d90_chg)}</td>
+  </tr>`).join('');
+}
+
+// ── AI CHAT ──
+const SYS=`You are a Red Bull vending sales analyst for Canteen Northeast, FEB 2026.
+
+REGION TOTALS: CY YTD 26,287 | PY 26,269 | +18 (+0.07%). CM CY 10,436 vs PY 13,065 (-2,629 / -20.1%). 90D CY 42,480 vs PY 38,631 (+3,849 / +10%).
+
+20 BRANCHES — NY, NJ, PA, MD, MA. NAM: Dennis Goldstein. RAM: Greg Drillock.
+
+TOP BRANCHES (CY YTD):
+1. CANTEEN – EDISON NJ: 5,327 (+2,503/+88.6%) RBDC North Jersey, OPDM Maren French
+2. CANTEEN VENDING SERVICE – MELVILLE NY: 3,226 (+353/+12.3%) Vistar NY, OPDM Jessica Tomasulo
+3. CANTEEN – HANOVER MD: 2,734 (+819/+42.8%) DP/Lift Off, OPDM Lara Meehan
+4. CANTEEN VENDING SERVICE – MIDDLETOWN PA: 2,601 (+597/+29.8%) Vistar Mid-Atlantic, OPDM Emily Mohnacs
+5. CANTEEN – EXTON PA: 2,211 (+25/+1.1%) RBDC East PA, OPDM Emily Mohnacs
+
+BIGGEST DECLINES:
+- PRESTIGE SERVICES Clifton Park NY: 0 CY vs 4,608 PY = -100%, RBDC East NY, OPDM Brandon Pridham
+- ATLANTIC VENDING Lakewood NJ: 0 CY vs 470 PY = -100%, Vistar, OPDM Emily Mohnacs
+
+DISTRIBUTORS: RBDC 9 branches, Vistar 9 branches, DP 2 branches.
+OPDMs: Emily Mohnacs 8 branches | Brandon Pridham 3 | Jessica Tomasulo 3 | Lara Meehan 2 | Maren French 1.
+KEY: CM down -20% despite flat YTD and strong 90D (+10%). Prestige void = biggest risk.
+
+Be concise, use bullets, cite specific numbers.`;
+
+let history=[];
+function ask(q){goTab('ai',document.querySelectorAll('.tab')[4]);document.getElementById('chat-in').value=q;sendMsg();}
+async function sendMsg(){
+  const inp=document.getElementById('chat-in');
+  const q=inp.value.trim();if(!q)return;inp.value='';
+  const box=document.getElementById('chatbox');
+  box.innerHTML+=`<div class="m-user">${q}</div><div class="m-think" id="thk">Analyzing…</div>`;
+  box.scrollTop=box.scrollHeight;
+  history.push({role:'user',content:q});
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:SYS,messages:history})});
+    const data=await res.json();
+    const txt=data.content?.map(c=>c.text||'').join('')||'No response.';
+    document.getElementById('thk')?.remove();
+    box.innerHTML+=`<div class="m-ai">${txt.replace(/\n/g,'<br>')}</div>`;
+    history.push({role:'assistant',content:txt});
+  }catch(e){
+    document.getElementById('thk')?.remove();
+    box.innerHTML+=`<div class="m-ai" style="color:var(--rfg)">Connection error — please try again.</div>`;
+  }
+  box.scrollTop=box.scrollHeight;
+}
+
+document.addEventListener('DOMContentLoaded',()=>renderOv());
+</script>
+</body>
+</html>
